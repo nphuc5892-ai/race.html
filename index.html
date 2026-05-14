@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TikTok LIVE HORSE RACE</title>
+
+<style>
+
+html,body{
+margin:0;
+padding:0;
+overflow:hidden;
+background:#000;
+font-family:Arial;
+color:white;
+}
+
+body{
+background:
+radial-gradient(circle at center,#111,#000);
+}
+
+/* title */
+
+.title{
+text-align:center;
+font-size:22px;
+margin-top:5px;
+color:#00f7ff;
+text-shadow:
+0 0 10px #00f7ff,
+0 0 25px #00f7ff;
+}
+
+/* game */
+
+#game{
+width:74%;
+margin-left:10px;
+}
+
+/* track */
+
+.track{
+position:relative;
+height:38px;
+margin:2px 0;
+border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+/* flag */
+
+.flag{
+position:absolute;
+left:0;
+top:4px;
+font-size:22px;
+}
+
+/* country */
+
+.country{
+position:absolute;
+left:40px;
+top:8px;
+font-size:13px;
+font-weight:bold;
+}
+
+/* line */
+
+.line{
+position:absolute;
+left:90px;
+top:16px;
+height:4px;
+width:72%;
+border-radius:20px;
+overflow:visible;
+background:#111;
+}
+
+/* moving road */
+
+.line::before{
+
+content:'';
+
+position:absolute;
+
+inset:0;
+
+z-index:1;
+
+background:
+repeating-linear-gradient(
+90deg,
+transparent 0 20px,
+rgba(255,255,255,0.25) 20px 40px
+);
+
+animation:roadMove 0.5s linear infinite;
+
+}
+
+/* progress */
+
+.progress{
+
+position:absolute;
+
+left:0;
+
+top:0;
+
+height:100%;
+
+width:10%;
+
+border-radius:20px;
+
+transition:0.5s;
+
+animation:glow 1s infinite;
+
+z-index:2;
+
+}
+
+/* car */
+
+.car{
+
+position:absolute;
+
+top:-8px;
+
+right:-12px;
+
+font-size:18px;
+
+z-index:5;
+
+filter:
+drop-shadow(0 0 10px currentColor)
+drop-shadow(0 0 20px currentColor);
+
+animation:shake 0.15s infinite;
+
+}
+
+/* percent */
+
+.percent{
+
+position:absolute;
+
+right:-38px;
+
+top:-8px;
+
+font-size:11px;
+
+font-weight:bold;
+
+z-index:5;
+
+}
+
+/* finish */
+
+.finish{
+position:fixed;
+right:210px;
+top:58px;
+width:12px;
+height:305px;
+
+background:
+repeating-linear-gradient(
+45deg,
+white 0 10px,
+black 10px 20px
+);
+}
+
+/* side */
+
+.side{
+position:fixed;
+right:5px;
+top:58px;
+width:180px;
+}
+
+/* winner */
+
+.winner{
+border:2px solid orange;
+border-radius:18px;
+padding:10px;
+text-align:center;
+box-shadow:0 0 15px orange;
+}
+
+.winner h1{
+color:gold;
+margin:0;
+font-size:22px;
+}
+
+/* rank */
+
+.rank{
+margin-top:8px;
+border:1px solid #00f7ff;
+border-radius:18px;
+padding:8px;
+box-shadow:0 0 15px #00f7ff;
+}
+
+.rank h2{
+color:#00f7ff;
+text-align:center;
+font-size:20px;
+}
+
+/* gifts */
+
+.gifts{
+position:fixed;
+bottom:8px;
+left:50%;
+transform:translateX(-50%);
+display:flex;
+gap:5px;
+flex-wrap:wrap;
+justify-content:center;
+width:95%;
+}
+
+/* gift */
+
+.gift{
+width:58px;
+height:62px;
+border:2px solid #ff00ff;
+border-radius:12px;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+box-shadow:0 0 15px #ff00ff;
+background:#111;
+font-size:11px;
+}
+
+.gift span{
+font-size:20px;
+}
+
+/* controls */
+
+.controls{
+position:fixed;
+top:10px;
+right:20px;
+}
+
+/* button */
+
+button{
+width:70px;
+height:28px;
+border:none;
+border-radius:8px;
+font-size:12px;
+font-weight:bold;
+background:#00f7ff;
+color:black;
+box-shadow:0 0 15px #00f7ff;
+}
+
+/* shake */
+
+@keyframes shake{
+
+0%{transform:translateY(0px);}
+25%{transform:translateY(-1px);}
+50%{transform:translateY(1px);}
+75%{transform:translateY(-1px);}
+100%{transform:translateY(0px);}
+
+}
+
+/* glow */
+
+@keyframes glow{
+
+0%{
+filter:brightness(1);
+}
+
+50%{
+filter:brightness(1.8);
+}
+
+100%{
+filter:brightness(1);
+}
+
+}
+
+/* moving road */
+
+@keyframes roadMove{
+
+0%{
+transform:translateX(0);
+}
+
+100%{
+transform:translateX(-40px);
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="title">
+🏇 TikTok LIVE HORSE RACE
+</div>
+
+<div id="game"></div>
+
+<div class="finish"></div>
+
+<!-- side -->
+
+<div class="side">
+
+<div class="winner">
+<h1>WINNER</h1>
+<h2 id="winnerName">---</h2>
+</div>
+
+<div class="rank">
+<h2>BẢNG XẾP HẠNG</h2>
+<div id="ranking"></div>
+</div>
+
+</div>
+
+<!-- gifts -->
+
+<div class="gifts">
+
+<div class="gift" onclick="boost('VN',15)">
+<span>🌹</span>
+Rose
+</div>
+
+<div class="gift" onclick="boost('TH',20)">
+<span>🎵</span>
+TikTok
+</div>
+
+<div class="gift" onclick="boost('US',25)">
+<span>💎</span>
+GG
+</div>
+
+<div class="gift" onclick="boost('JP',30)">
+<span>❤️</span>
+Like
+</div>
+
+<div class="gift" onclick="boost('KR',18)">
+<span>🔥</span>
+Fire
+</div>
+
+<div class="gift" onclick="boost('CN',22)">
+<span>🚀</span>
+Rocket
+</div>
+
+<div class="gift" onclick="boost('FR',26)">
+<span>🎁</span>
+Gift
+</div>
+
+<div class="gift" onclick="boost('UK',30)">
+<span>⚡</span>
+Speed
+</div>
+
+</div>
+
+<!-- reset -->
+
+<div class="controls">
+<button onclick="resetRace()">
+RESET
+</button>
+</div>
+
+<!-- confetti -->
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+
+/* sound */
+
+const sound = new Audio(
+"https://www.soundjay.com/mechanical/sounds/car-accelerating-01.mp3"
+);
+
+const countries=[
+
+{code:'VN',flag:'🇻🇳',color:'#ff004c'},
+{code:'TH',flag:'🇹🇭',color:'#0066ff'},
+{code:'US',flag:'🇺🇸',color:'#00ff66'},
+{code:'JP',flag:'🇯🇵',color:'#ff00ff'},
+{code:'KR',flag:'🇰🇷',color:'#00e5ff'},
+{code:'CN',flag:'🇨🇳',color:'#ff9900'},
+{code:'FR',flag:'🇫🇷',color:'#bb33ff'},
+{code:'UK',flag:'🇬🇧',color:'#ff0099'}
+
+];
+
+const game=document.getElementById("game");
+
+const positions={};
+
+countries.forEach(c=>{
+
+positions[c.code]=10;
+
+const track=document.createElement("div");
+
+track.className="track";
+
+track.innerHTML=`
+
+<div class="flag">${c.flag}</div>
+
+<div class="country">${c.code}</div>
+
+<div class="line">
+
+<div
+class="progress"
+id="${c.code}"
+style="
+width:10%;
+background:${c.color};
+box-shadow:0 0 15px ${c.color};
+">
+
+<div class="car">🏎️</div>
+
+<div class="percent">10%</div>
+
+</div>
+
+</div>
+
+`;
+
+game.appendChild(track);
+
+});
+
+function boost(code,amount){
+
+sound.currentTime=0;
+sound.play();
+
+positions[code]+=amount;
+
+if(positions[code]>=100){
+
+positions[code]=100;
+
+document.getElementById("winnerName").innerHTML=code;
+
+const bar=document.getElementById(code);
+
+bar.style.boxShadow="0 0 40px gold";
+
+confetti({
+
+particleCount:150,
+spread:100
+
+});
+
+setTimeout(()=>{
+
+resetRace();
+
+},5000);
+
+}
+
+const bar=document.getElementById(code);
+
+bar.style.width=positions[code]+"%";
+
+bar.style.transform="scaleY(1.8)";
+
+setTimeout(()=>{
+
+bar.style.transform="scaleY(1)";
+
+},200);
+
+bar.querySelector(".percent").innerHTML=
+positions[code]+"%";
+
+updateRanking();
+
+}
+
+function updateRanking(){
+
+const ranking=document.getElementById("ranking");
+
+ranking.innerHTML='';
+
+const sorted=[...countries].sort(
+(a,b)=>positions[b.code]-positions[a.code]
+);
+
+countries.forEach(c=>{
+
+document.getElementById(c.code)
+.style.boxShadow=`0 0 15px ${c.color}`;
+
+});
+
+const leader=sorted[0];
+
+document.getElementById(leader.code)
+.style.boxShadow=`0 0 30px gold`;
+
+sorted.forEach((c,index)=>{
+
+ranking.innerHTML+=`
+
+<div style="
+display:flex;
+justify-content:space-between;
+margin:4px 0;
+font-size:12px;
+">
+
+<span>${index+1}. ${c.code}</span>
+
+<span>${positions[c.code]}%</span>
+
+</div>
+
+`;
+
+});
+
+}
+
+function resetRace(){
+
+countries.forEach(c=>{
+
+positions[c.code]=10;
+
+const bar=document.getElementById(c.code);
+
+bar.style.width='10%';
+
+bar.querySelector('.percent').innerHTML='10%';
+
+bar.style.boxShadow=`0 0 15px ${c.color}`;
+
+});
+
+document.getElementById("winnerName").innerHTML='---';
+
+updateRanking();
+
+}
+
+/* auto demo */
+
+setInterval(()=>{
+
+const random=
+countries[Math.floor(Math.random()*countries.length)];
+
+boost(random.code,Math.floor(Math.random()*8));
+
+},1500);
+
+updateRanking();
+
+</script>
+
+</body>
+</html>
